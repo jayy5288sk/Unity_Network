@@ -24,6 +24,11 @@ public class PlayerStats : NetworkBehaviour
         UnbindScoreChanged();
     }
 
+    public void TakeDamage(int damage)
+    {
+        Debug.Log($"{OwnerClientId}: TakeDamage {damage}");
+    }
+
     public void AddScore(int amount)
     {
         if (!IsServer) return;
