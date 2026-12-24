@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Net.Http.Headers;
 using System.Threading.Tasks;
 using TMPro;
 using Unity.Netcode;
@@ -27,15 +28,25 @@ public class SessionUI : MonoBehaviour
     [SerializeField] private Button[] _sessionButtons;
     [Header("기타 사항")]
     [SerializeField] private GameObject _sessionPanelUIs;
-    [SerializeField] private TextMeshProUGUI _roomCodeText;
+    //[SerializeField] private TextMeshProUGUI _roomCodeText; // RoomPanel에서 할 예정
+    [SerializeField] private RoomPanel _roomPanel;
     
     private TextMeshProUGUI[] _sessionButtonTexts; // GetComponentInChildren으로 받을 것
     private ISession _session;
     
     private void Awake() => CacheComponents();
-    private void OnEnable() => BindButtonEvents();
+    private void OnEnable()
+    {
+        BindRoomPanelEvents();
+        BindButtonEvents();
+    }
     private void Start() => BindNetworkEvents();
-    private void OnDisable() => UnbindButtonEvents();
+
+    private void OnDisable()
+    {
+        UnbindRoomPanelEvents();
+        UnbindButtonEvents();
+    }
     private void OnDestroy() => UnbindNetworkEvents();
 
     private void BindButtonEvents()
@@ -50,6 +61,16 @@ public class SessionUI : MonoBehaviour
         _createButton.onClick.RemoveListener(OnCreateButtonPressed);
         _joinButton.onClick.RemoveListener(OnJoinButtonPressed);
         _refreshButton.onClick.RemoveListener(OnRefreshButtonPressed);
+    }
+
+    private void BindRoomPanelEvents()
+    {
+        _roomPanel.OnLeft += HandleRoomLeft;
+    }
+
+    private void UnbindRoomPanelEvents()
+    {
+        _roomPanel.OnLeft -= HandleRoomLeft;
     }
 
     private void BindNetworkEvents()
@@ -79,7 +100,7 @@ public class SessionUI : MonoBehaviour
             // 방만들기, 참가 UI들 비활성화 
             HideSessionPanel();
             // 방 참가 코드 보이기 기능
-            ShowRoomCode();
+            ShowRoomPanel();
         }
         catch (ServicesInitializationException exception) // 유니티 서비스
         {
@@ -109,7 +130,7 @@ public class SessionUI : MonoBehaviour
             await SignInAsync();
             // 참가 시도
             _session = await MultiplayerService.Instance.JoinSessionByCodeAsync(roomCode);
-            ShowRoomCode();
+            ShowRoomPanel();
             HideSessionPanel();
         }
         catch (ServicesInitializationException exception)
@@ -189,6 +210,8 @@ public class SessionUI : MonoBehaviour
     {
         QuerySessionsOptions options = new();
         options.Count = _listSize;
+        FilterOption filter = new(FilterField.IsLocked, "false" ,FilterOperation.Equal);
+        options.FilterOptions.Add(filter);
 
         // 세션 조회 결과 반환
         QuerySessionsResults results = await MultiplayerService.Instance.
@@ -249,12 +272,14 @@ public class SessionUI : MonoBehaviour
 
     private void HideSessionPanel()
     {
+        SetButtonsInteractable(true);
         _sessionPanelUIs.SetActive(false);
     }
-
-    private void ShowRoomCode()
+    
+    private void ShowRoomPanel()
     {
-        _roomCodeText.text = $"Room Code:{_session.Code}";
+        //_roomCodeText.text = $"Room Code:{_session.Code}";
+        _roomPanel.Open(_session);
     }
 
     private void ShowSessionList(IList<ISessionInfo> sessions)
@@ -296,7 +321,7 @@ public class SessionUI : MonoBehaviour
         {
             _session = await MultiplayerService.Instance.
                              JoinSessionByIdAsync(sessionID);
-            ShowRoomCode();
+            ShowRoomPanel();
             HideSessionPanel();
         }
         catch (SessionException exception)
@@ -306,5 +331,11 @@ public class SessionUI : MonoBehaviour
             
             SetButtonsInteractable(true);
         }
+    }
+
+    private void HandleRoomLeft()
+    {
+        _session = null;
+        _sessionPanelUIs.SetActive(true);
     }
 }

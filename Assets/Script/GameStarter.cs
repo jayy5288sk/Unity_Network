@@ -6,7 +6,7 @@ using UnityEngine.UI;
 public class GameStarter : MonoBehaviour
 {
     [SerializeField] private string GameSceneName = "GameScene";
-    [SerializeField] private Button _startButton;
+    /*[SerializeField] private Button _startButton;
 
     private void OnEnable() => BindButtonEvents();
     private void Start() => BindNetworkEvents();
@@ -26,9 +26,24 @@ public class GameStarter : MonoBehaviour
     private void OnStartGameButtonClicked()
     {
         GameStart();
+    }*/
+    
+    /*private void ShowStartButton()
+    {
+        _startButton.gameObject.SetActive(true);
     }
 
-    private void GameStart()
+    private void BindButtonEvents()
+    {
+        _startButton.onClick.AddListener(OnStartGameButtonClicked);
+    }
+
+    private void UnbindButtonEvents()
+    {
+        _startButton.onClick.RemoveListener(OnStartGameButtonClicked);
+    }*/
+    
+    public void GameStart()
     {
         SceneEventProgressStatus status = NetworkManager.Singleton.
                                           SceneManager.LoadScene(GameSceneName, 
@@ -37,20 +52,5 @@ public class GameStarter : MonoBehaviour
         if (status == SceneEventProgressStatus.Started) return;
 
         Debug.LogWarning($"GameStarter: 게임 Scene 로드 실패 - {status}");
-    }
-    
-    private void ShowStartButton()
-    {
-        _startButton.gameObject.SetActive(true);
-    }
-    
-    private void BindButtonEvents()
-    {
-        _startButton.onClick.AddListener(OnStartGameButtonClicked);
-    }
-    
-    private void UnbindButtonEvents()
-    {
-        _startButton.onClick.RemoveListener(OnStartGameButtonClicked);
     }
 }
