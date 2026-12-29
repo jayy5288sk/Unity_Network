@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "88732643062",
+    "firebase_url": "https://p261216-network-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "p261216-network",
+    "storage_bucket": "p261216-network.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:88732643062:android:4ca5e39e2c596d426046d7",
+        "android_client_info": {
+          "package_name": "com.UnityTechnologies.com.unity.template.urpblank"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAK9ckGc5z6Wyhq9F_PjrNuU1HksoIdNcE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

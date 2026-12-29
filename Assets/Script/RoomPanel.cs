@@ -7,9 +7,11 @@ using Unity.Services.Multiplayer;
 using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
+using Firebase.Auth;
 
 public class RoomPanel : MonoBehaviour
 {
+    [SerializeField] private string _nameKey = "name";
     [SerializeField] private string _readyKey = "Ready";
     [SerializeField] private string _readyTrue = "True";
     [SerializeField] private string _readyFalse = "False";
@@ -34,6 +36,7 @@ public class RoomPanel : MonoBehaviour
     // 룸이 열리는 순간 활성화할 것.
     private bool _isSaving;
     private bool _isStarting;
+    //private string MyName => FirebaseAuth.DefaultInstance.CurrentUser.DisplayName;
     public event Action OnLeft;
 
     private void OnEnable() => BindButtonEvents();
@@ -48,6 +51,8 @@ public class RoomPanel : MonoBehaviour
         _roomPanel.SetActive(true);
         BindSessionEvents();
         ShowRoom();
+        
+        SaveMyName(); // Firebase로부터 불러온 닉네임
     }
 
     private void BindButtonEvents()
@@ -226,7 +231,9 @@ public class RoomPanel : MonoBehaviour
     {
         string host = player.Id == _session.Host ? "(Host)" : ""; // 여기에 왕관 표시 O
         // Substring은 특정 길이만큼 잘라준다.
-        _playerIdText[index].text = $"{player.Id.Substring(0, _idLength)}{host}";
+        //_playerIdText[index].text = $"{player.Id.Substring(0, _idLength)}{host}";
+        //_playerIdText[index].text = $"{MyName}{host}";
+        _playerIdText[index].text = $"{ResolvePlayerName(player)}{host}";
         // 레디 상태인가에 따라 다른 텍스트 표기
         _readyTexts[index].text = IsReady(player) ? "Ready" : "Not Ready"; 
         
@@ -266,5 +273,46 @@ public class RoomPanel : MonoBehaviour
         }
 
         return true;
+    }
+
+    private async void SaveMyName()
+    {
+        _isSaving = true;
+        ShowRoom();
+
+        try
+        {
+            PlayerProperty property = new(ResolveMyName(), VisibilityPropertyOptions.Member);
+            _session.CurrentPlayer.SetProperty(_nameKey, property);
+            await _session.SaveCurrentPlayerDataAsync();
+            Debug.Log($"RoomPanel: 이름 저장 - {property.Value}");
+        }
+        catch (SessionException e)
+        {
+            Debug.LogError($"RoomPanel: 이름 저장 실패 - {e.Error} / {e.Message}");
+        }
+        
+        _isSaving = false;
+        if (_session != null)
+        {
+            ShowRoom();
+        }
+    }
+
+    private string ResolveMyName()
+    {
+        FirebaseUser user = FirebaseAuth.DefaultInstance.CurrentUser;
+        return user == null ? "" : user.DisplayName;
+    }
+    
+    // 각 플레이어들에 대한 닉네임 불러오기
+    private string ResolvePlayerName(IReadOnlyPlayer player)
+    {
+        string shortId = player.Id.Substring(0, _idLength);
+        if (!player.Properties.TryGetValue(_nameKey, out PlayerProperty property))
+        {
+            return shortId;
+        }
+        return string.IsNullOrEmpty(property.Value) ? shortId : property.Value;
     }
 }
