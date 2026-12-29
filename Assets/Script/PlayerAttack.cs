@@ -76,7 +76,7 @@ public class PlayerAttack : NetworkBehaviour
                              (
                              NetworkManager,
                              NetworkManager.ServerClientId,
-                             false, false, false,
+                             true, false, false,
                              _muzzlePoint.transform.position,
                              Quaternion.LookRotation(direction)
                              );

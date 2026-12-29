@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http.Headers;
 using System.Threading.Tasks;
 using TMPro;
@@ -40,7 +41,11 @@ public class SessionUI : MonoBehaviour
         BindRoomPanelEvents();
         BindButtonEvents();
     }
-    private void Start() => BindNetworkEvents();
+    private void Start()
+    {
+        BindNetworkEvents();
+        ResetoreRoom();
+    }
 
     private void OnDisable()
     {
@@ -337,5 +342,16 @@ public class SessionUI : MonoBehaviour
     {
         _session = null;
         _sessionPanelUIs.SetActive(true);
+    }
+
+    private void ResetoreRoom()
+    {
+        if (!NetworkManager.Singleton.IsListening) return;
+
+        _session = MultiplayerService.Instance.Sessions.Values.FirstOrDefault();
+        if (_session == null) return;
+        
+        HideSessionPanel();
+        ShowRoomPanel();
     }
 }
